@@ -25,3 +25,11 @@
 #container a {
   text-decoration: none;
 }
+
+.badges-container {
+  display: flex;
+  flex-direction: row;
+  gap: 5px;
+  margin-right: 10px;
+  flex-wrap: wrap;
+}

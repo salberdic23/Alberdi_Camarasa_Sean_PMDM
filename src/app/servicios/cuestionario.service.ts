@@ -1,38 +1,85 @@
+import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AlertController } from '@ionic/angular';
 import { IPregunta } from './../interfaces/interfaces';
 import { Observable } from 'rxjs';
-import { GestionStorageService } from './gestion-storage.service';
-import { Injectable } from '@angular/core';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CuestionarioService {
-  // Array para almacenar todas las preguntas del json. Recordad inicializar el array para evitar problemas
 
-  //Añadir los componentes y servicios que se necesitan
-  constructor() {
-    //Cargar los datos
+  public preguntas: IPregunta[] = [];
+
+  constructor(private http: HttpClient, private alertCtrl: AlertController) {}
+
+  // Carga preguntas del JSON y añade campos extra
+  getPreguntas(): Observable<IPregunta[]> {
+    return this.http.get<IPregunta[]>('assets/datos/datos.json').pipe(
+      map(datos => datos.map(p => ({
+        ...p,
+        estado: 0,
+        respuestasIncorrectas: [],
+        intentos: 0,
+        acierto: false,
+        respuestaUsuario: '',
+        fallos: 0
+      })))
+    );
   }
 
-  // Método que devolverá un array de IPregunta, es decir, todas las preguntas del cuestionario en un array
+  // Abrir modal para responder, solo guarda la respuestaUsuario
+  async responder(pregunta: IPregunta) {
+    const alert = await this.alertCtrl.create({
+      header: '¿De qué marca es este logotipo?',
+      inputs: [
+        {
+          name: 'respuesta',
+          type: 'text',
+          placeholder: 'Escribe tu respuesta',
+          value: pregunta.respuestaUsuario || ''
+        }
+      ],
+      buttons: [
+        {
+          text: 'ENVIAR',
+          handler: (data) => {
+            pregunta.respuestaUsuario = data.respuesta?.trim() || '';
+            return true; // cierra el modal automáticamente
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
 
+  // Guardar todas las respuestas, actualizar badges, contar fallos
+  guardarCuestionario() {
+    for (const pregunta of this.preguntas) {
 
-  // Recupera las preguntas de Storage. Si no hay ninguna almacenada, las lee del fichero
-  // Controlar la asincronía.
+      // Si ya acertó antes, no hacemos nada
+      if (pregunta.acierto) continue;
 
+      // Solo procesamos si hay respuesta escrita
+      if (!pregunta.respuestaUsuario) continue;
 
-  // Lee los datos de un fichero y los almacena en un array
+      pregunta.intentos++;
 
+      if (pregunta.respuestaUsuario.toLowerCase() === pregunta.respuesta.toLowerCase()) {
+        pregunta.estado = 1;
+        pregunta.acierto = true; // respuesta correcta
+      } else {
+        pregunta.estado--;
+        pregunta.acierto = false;
+        pregunta.fallos++; // aumentar contador de fallos
+        pregunta.respuestasIncorrectas.push(pregunta.respuestaUsuario);
+      }
 
-  // Abre una alerta con el enunciado de la pregunta y comprueba la respuesta
-  // 1- En función de si es correcta o no, actualiza el estado de acierto.
-  // 2- Si no se acierta:
-  // 2.1- Restará el valor de los intentos
-  // 2.2- Guardará el valor añadido en el array respuestasIncorrectas
+      // Borrar la respuestaUsuario para que no se muestre en el input
+      pregunta.respuestaUsuario = '';
+    }
 
-
-  // Almacenar el array de preguntas en Storage
-
+    // NO mostrar alert de resultados
+  }
 }

@@ -12,8 +12,9 @@ import { HomePageRoutingModule } from './home-routing.module';
     FormsModule,
     IonicModule,
     HomePageRoutingModule,
+    HomePage,
     GoiburukoaComponent
-  ],
-  declarations: [HomePage]
+  ]
+  // NO declarations
 })
 export class HomePageModule {}

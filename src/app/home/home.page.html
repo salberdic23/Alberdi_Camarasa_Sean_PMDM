@@ -1,25 +1,43 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <app-goiburukoa></app-goiburukoa>
+    <ion-title>
+      Cuestionario
+    </ion-title>
   </ion-toolbar>
 </ion-header>
 
-
 <ion-content [fullscreen]="true">
-  <!-- Leer todas las preguntas del cuestionario-->
-  <ion-list>
-    <ion-item>
-      <!-- añadir el logotipo -->
-      <!-- Añadir ion-badge para el caso de acertar la respuesta, contador de intentos y mostrar todos los intentos incorrectos
-      -- 1-Si se acierta: Poner color success y mostrarlo a la derecha de la página (ver-> slot)
-      -- 2-Si se falla: Poner color danger y mostrarlo a la derecha de la página (ver-> slot)
-      -- 3-Si hay intentos incorrectos, mostrarlos con color warning y mostrarlo a la derecha de la página (ver-> slot)
-      -->
 
-      <!-- Añadir botón para responder mediante un-->
+  <ion-list>
+    <ion-item *ngFor="let p of preguntas">
+
+      <ion-thumbnail slot="start">
+        <img [src]="p.logotipo" />
+      </ion-thumbnail>
+
+      <div class="badges-container" slot="start">
+        <ion-badge *ngFor="let r of p.respuestasIncorrectas" color="warning">
+          {{ r }}
+        </ion-badge>
+
+        <ion-badge *ngIf="p.fallos > 0" color="danger">
+          -{{ p.fallos }}
+        </ion-badge>
+
+        <ion-badge *ngIf="p.acierto" color="success">
+          {{ p.respuesta }}
+        </ion-badge>
+      </div>
+
+      <ion-button slot="end" (click)="responder(p)">
+        RESPONDER
+      </ion-button>
 
     </ion-item>
   </ion-list>
-  <!--Botón de guardar el cuestionario-->
+
+  <ion-button expand="full" color="primary" (click)="guardarCuestionario()">
+    GUARDAR CUESTIONARIO
+  </ion-button>
 
 </ion-content>

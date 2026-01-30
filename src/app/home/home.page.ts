@@ -1,23 +1,36 @@
-import { Component } from '@angular/core';
-import { CuestionarioService } from './../servicios/cuestionario.service';
-import { IPregunta } from './../interfaces/interfaces';
+import { Component, OnInit } from '@angular/core';
+import { IonicModule, AlertController, IonButton, IonList, IonItem, IonThumbnail, IonBadge } from '@ionic/angular';
+import { CommonModule } from '@angular/common';
+import { CuestionarioService } from '../servicios/cuestionario.service';
+import { IPregunta } from '../interfaces/interfaces';
+import { GoiburukoaComponent } from '../konponenteak/goiburukoa/goiburukoa.component';
 
 @Component({
   selector: 'app-home',
-  templateUrl: 'home.page.html',
-  styleUrls: ['home.page.scss'],
-  standalone: false,
+  standalone: true,
+  imports: [IonicModule, CommonModule, GoiburukoaComponent],
+  templateUrl: './home.page.html',
+  styleUrls: ['./home.page.scss']
 })
-export class HomePage {
+export class HomePage implements OnInit {
 
-  //Importar servicio
-  constructor() {}
+  preguntas: IPregunta[] = [];
 
-  //Crear método para gestionar el onclick de RESPONDER
-  //Recibirá un IPregunta y llamará al servicio para realizar las operaciones necesarias.
+  constructor(private cuestionarioService: CuestionarioService) {}
 
-  //Crear método para gestionar el onclick de Guardar
-  //No recibe parámetros y llamará al servicio para realizar las operaciones necesarias.
+  ngOnInit() {
+    this.cuestionarioService.getPreguntas().subscribe(datos => {
+      this.preguntas = datos;
+      this.cuestionarioService['preguntas'] = this.preguntas;
+    });
+  }
 
+  responder(p: IPregunta) {
+    this.cuestionarioService.responder(p);
+  }
+
+  guardarCuestionario() {
+    this.cuestionarioService.guardarCuestionario();
+  }
 
 }
